@@ -1,7 +1,10 @@
 from __future__ import annotations
-from dataclasses import dataclass
+
 import random
-from typing import TYPE_CHECKING
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Self
+
+from typing_extensions import override
 
 from ...types import RgbaIntType
 from .rgb import RGB
@@ -12,195 +15,175 @@ if TYPE_CHECKING:
     from .rgb_float import RGB_FLOAT
 
 
-@dataclass
+@dataclass(frozen=True)
 class RGBA(RGB[RgbaIntType]):
     """
-    RGBA color container.
-
-    Attributes
-    ----------
-    value: RgbaIntType
-        The value of the RGBA color.
+    RGB color with an alpha channel, all integers in 0-255.
     """
-    value: RgbaIntType
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         if len(self.value) != 4:
             raise ValueError(f"RGBA must have 4 channels (got {len(self.value)})")
-        for ch_value in self.value:
-            if not (0 <= ch_value <= 255):
-                raise ValueError(f"Value must be between 0 and 255 (got {self.value})")
+        if not all(
+            0 <= channel <= 255 for channel in (self.r, self.g, self.b, self.alpha)
+        ):
+            raise ValueError(f"Value must be between 0 and 255 (got {self.value})")
 
     @classmethod
-    def create_random(cls) -> RGBA:
-        """
-        Create a random color container.
-
-        Returns
-        -------
-        RGBA: The random color container.
-        """
-        r = random.randint(0, 255)
-        g = random.randint(0, 255)
-        b = random.randint(0, 255)
-        a = random.randint(0, 255)
-        return cls(value=(r, g, b, a))
+    @override
+    def create_random(cls) -> Self:
+        return cls(
+            value=(
+                random.randint(0, 255),
+                random.randint(0, 255),
+                random.randint(0, 255),
+                random.randint(0, 255),
+            )
+        )
 
     @property
+    @override
     def r(self) -> int:
-        return self.value[0]
+        """
+        Red channel in 0-255.
+        """
+        return int(self.value[0])
 
     @property
+    @override
     def g(self) -> int:
-        return self.value[1]
+        """
+        Green channel in 0-255.
+        """
+        return int(self.value[1])
 
     @property
+    @override
     def b(self) -> int:
-        return self.value[2]
+        """
+        Blue channel in 0-255.
+        """
+        return int(self.value[2])
 
     @property
     def alpha(self) -> int:
-        return self.value[3]
+        """
+        Alpha channel in 0-255.
+        """
+        return int(self.value[3])
 
     @classmethod
-    def from_rgb_int(
-        cls,
-        color: RGB_INT,
-        alpha: int = 255
-        ) -> RGBA:
+    @override
+    def from_rgb_int(cls, color: RGB_INT, alpha: int = 255) -> Self:
         """
-        Convert RGB_INT to RGBA.
+        Build from RGB integers with the given alpha.
 
         Parameters
         ----------
-        color: RGB_INT
-            RGB_INT instance with value RgbInt
-        alpha: int, optional
-            Alpha value (0-255), default is 255
+        color : RGB_INT
+            The color with channels in 0-255.
+        alpha : int, default 255
+            Alpha channel in 0-255.
 
         Returns
         -------
-        RGBA
-            RGBA instance
+        Self
+            The color with alpha.
         """
         return cls(value=(color.r, color.g, color.b, alpha))
 
     @classmethod
-    def from_rgba(
-        cls,
-        color: RGBA
-        ) -> RGBA:
+    def from_rgba(cls, color: RGBA) -> Self:
         """
-        Convert the color to RGBA format.
+        Copy another RGBA color.
 
         Parameters
         ----------
-        color: RGBA
-            The color in RGBA format.
+        color : RGBA
+            The color to copy.
 
         Returns
         -------
-        RGBA: The color in RGBA format.
+        Self
+            The copied color.
         """
         return cls(value=color.value)
 
     @classmethod
-    def from_rgb_float(
-        cls,
-        color: RGB_FLOAT,
-        alpha: int = 255
-        ) -> RGBA:
+    def from_rgb_float(cls, color: RGB_FLOAT, alpha: int = 255) -> Self:
         """
-        Convert RGB_FLOAT to RGBA.
+        Build from RGB floats with the given alpha, rounding each channel to the nearest integer.
 
         Parameters
         ----------
-        color: RGB_FLOAT
-            RGB_FLOAT instance with value RgbFloat (0.0-1.0)
-        alpha: int, optional
-            Alpha value (0-255), default is 255
+        color : RGB_FLOAT
+            The color with channels in 0.0-1.0.
+        alpha : int, default 255
+            Alpha channel in 0-255.
 
         Returns
         -------
-        RGBA
-            RGBA instance
+        Self
+            The color with alpha.
         """
-        r = round(color.r * 255)
-        g = round(color.g * 255)
-        b = round(color.b * 255)
-        return cls(value=(r, g, b, alpha))
+        return cls.from_rgb_int(color.to_rgb_int, alpha=alpha)
 
     @classmethod
-    def from_hex(
-        cls,
-        color: Hex,
-        alpha: int = 255
-        ) -> RGBA:
+    def from_hex(cls, color: Hex, alpha: int = 255) -> Self:
         """
-        Convert Hex to RGBA.
+        Build from a hex color with the given alpha.
 
         Parameters
         ----------
-        color: Hex
-            Hex instance with value str (e.g., "#ff0000")
-        alpha: int, optional
-            Alpha value (0-255), default is 255
+        color : Hex
+            The color as ``#rrggbb``.
+        alpha : int, default 255
+            Alpha channel in 0-255.
 
         Returns
         -------
-        RGBA
-            RGBA instance
+        Self
+            The color with alpha.
         """
-        r, g, b = cls._parse_hex(color.value)
-        return cls(value=(r, g, b, alpha))
+        return cls.from_rgb_int(color.to_rgb_int, alpha=alpha)
 
     @property
+    @override
     def to_rgb_int(self) -> RGB_INT:
-        """
-        Convert RGBA to RGB_INT.
-
-        Returns
-        -------
-        RGB_INT
-            RGB_INT instance
-        """
-        return RGB_INT(value=(self.r, self.g, self.b))
+        return RGB_INT.from_rgba(self)
 
     @property
     def to_rgba(self) -> RGBA:
         """
-        Convert the color to RGBA format.
+        Return this color.
 
         Returns
         -------
-        RGBA: The color in RGBA format.
+        RGBA
+            This color.
         """
         return self
 
     @property
     def to_rgb_float(self) -> RGB_FLOAT:
         """
-        Convert RGBA to RGB_FLOAT.
+        Convert to RGB floats, dropping alpha.
 
         Returns
         -------
         RGB_FLOAT
-            RGB_FLOAT instance
+            The color with channels in 0.0-1.0.
         """
-        from .rgb_float import RGB_FLOAT
-        return RGB_FLOAT(value=(self.r / 255.0, self.g / 255.0, self.b / 255.0))
+        return self.to_rgb_int.to_rgb_float
 
     @property
     def to_hex(self) -> Hex:
         """
-        Convert RGBA to Hex.
+        Convert to a hex color, dropping alpha.
 
         Returns
         -------
         Hex
-            Hex instance
+            The color as ``#rrggbb``.
         """
-        from ..hex import Hex
-
-        hex_str = self._format_hex(self.r, self.g, self.b)
-        return Hex(value=hex_str)
+        return self.to_rgb_int.to_hex

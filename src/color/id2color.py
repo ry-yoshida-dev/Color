@@ -1,107 +1,79 @@
-import numpy as np
 from dataclasses import dataclass, field
+
+import numpy as np
 
 from .color_converter import ColorConverter
 from .types import HexType, RgbIntType
 
+
 @dataclass
 class ID2IntColor:
     """
-    A class for managing colors for unique identifiers.
+    Assign a random color to each identifier and return the same color on later lookups.
 
     Attributes
     ----------
-    color_dict: dict[str, RgbInt]
-        A dictionary to store the assigned colors in RGB format for each ID.
+    color_dict : dict[str, RgbIntType]
+        RGB color assigned to each identifier so far.
+    random_generator : numpy.random.Generator
+        Source of new colors. Pass a seeded generator for reproducible colors.
     """
+
     color_dict: dict[str, RgbIntType] = field(default_factory=dict)
+    random_generator: np.random.Generator = field(default_factory=np.random.default_rng)
 
-    def get_rgb_int_color(
-        self, 
-        id_: str, 
-        ) -> RgbIntType:
+    def get_rgb_int_color(self, id_: str) -> RgbIntType:
         """
-        Get the RGB color associated with the given ID.
+        Get the RGB color of the identifier, assigning one on first use.
 
-        Parameters:
+        Parameters
         ----------
-        id_: str
-            The unique identifier for which to get the color.
+        id_ : str
+            Identifier, such as a track ID.
 
-        Returns:
+        Returns
+        -------
+        RgbIntType
+            The RGB color of the identifier.
+        """
+        return self._assign_color(id_=id_)
+
+    def get_bgr_int_color(self, id_: str) -> RgbIntType:
+        """
+        Get the BGR color of the identifier, assigning one on first use.
+
+        Parameters
         ----------
-        RgbInt
-            The RGB color associated with the given ID.
-        """
-        rgb_int_color = self._attribute_color_dict(id_)
-        return rgb_int_color
+        id_ : str
+            Identifier, such as a track ID.
 
-    def get_bgr_int_color(
-        self, 
-        id_: str, 
-        ) -> RgbIntType:
+        Returns
+        -------
+        RgbIntType
+            The color of the identifier with channels in (b, g, r) order.
         """
-        Get the BGR color associated with the given ID.
+        return ColorConverter.RGB_INT2BGR_INT(color=self._assign_color(id_=id_))
 
-        Parameters:
+    def get_hex_color(self, id_: str) -> HexType:
+        """
+        Get the hex color of the identifier, assigning one on first use.
+
+        Parameters
         ----------
-        id_: str
-            The unique identifier for which to get the BGR color.
+        id_ : str
+            Identifier, such as a track ID.
 
-        Returns:
-        ----------
-        RgbInt
-            The BGR color associated with the given ID.
+        Returns
+        -------
+        HexType
+            The color of the identifier as ``#rrggbb``.
         """
-        rgb_int_color = self._attribute_color_dict(id_=id_)
-        return ColorConverter.RGB_INT2BGR_INT(color=rgb_int_color)
+        return ColorConverter.RGB_INT2HEX(color=self._assign_color(id_=id_))
 
-    def get_hex_color(
-        self, 
-        id_: str,
-        ) -> HexType:
-        """
-        Get the hex color associated with the given ID.
-
-        Parameters:
-        ----------
-        id_: str
-            The unique identifier for which to get the hex color.
-
-        Returns:
-        ----------
-        HexColor
-            The hex color associated with the given ID.
-        """
-        rgb_int_color = self._attribute_color_dict(id_=id_)
-        return ColorConverter.RGB_INT2HEX(color=rgb_int_color)
-
-    def _attribute_color_dict(self, id_: str) -> RgbIntType:
-        """
-        Attribute a RGB color to the given ID.
-        
-        Parameters:
-        ----------
-        id_: str
-            The unique identifier for which to attribute a color.
-
-        Returns:
-            RgbInt
-            The RGB color associated with the given ID.
-        """
-
-        rgb_int_color = self.color_dict.get(id_, None)
-
+    def _assign_color(self, id_: str) -> RgbIntType:
+        rgb_int_color = self.color_dict.get(id_)
         if rgb_int_color is None:
-            # Generate a new random RGB color
-            t = np.random.randint(0, 256, 3).tolist()
-            rgb_int_color = (int(t[0]), int(t[1]), int(t[2]))
+            r, g, b = (int(self.random_generator.integers(256)) for _ in range(3))
+            rgb_int_color = (r, g, b)
             self.color_dict[id_] = rgb_int_color
         return rgb_int_color
-    
-    def __str__(self):
-        return f"ID2IntColor(color_dict={self.color_dict})"
-
-    def __repr__(self):
-        return self.__str__()
-

@@ -1,10 +1,14 @@
 from .types import HexType, RgbFloatType, RgbIntType
 
+
 class ColorConverter:
     """
-    A utility class for converting colors between different formats.
-    Supports RGB_INT, RGB_FLOAT, BGR_INT, BGR_FLOAT, GRAY_INT, GRAY_FLOAT, and HEX formats.
+    Convert raw color tuples between formats.
+
+    Supported formats are RGB_INT, RGB_FLOAT, BGR_INT, BGR_FLOAT, GRAY_INT, GRAY_FLOAT,
+    and HEX. Grayscale uses the ITU-R BT.601 luma weights.
     """
+
     @staticmethod
     def RGB_INT2RGB_FLOAT(color: RgbIntType) -> RgbFloatType:
         """
@@ -12,7 +16,7 @@ class ColorConverter:
 
         Parameters
         ----------
-        color: RgbIntType
+        color : RgbIntType
             The RGB integer color as (r, g, b) with values in 0-255.
 
         Returns
@@ -30,7 +34,7 @@ class ColorConverter:
 
         Parameters
         ----------
-        color: RgbIntType
+        color : RgbIntType
             The RGB integer color.
 
         Returns
@@ -48,7 +52,7 @@ class ColorConverter:
 
         Parameters
         ----------
-        color: RgbIntType
+        color : RgbIntType
             The RGB integer color.
 
         Returns
@@ -66,7 +70,7 @@ class ColorConverter:
 
         Parameters
         ----------
-        color: RgbIntType
+        color : RgbIntType
             The RGB integer color.
 
         Returns
@@ -84,7 +88,7 @@ class ColorConverter:
 
         Parameters
         ----------
-        color: RgbIntType
+        color : RgbIntType
             The RGB integer color.
 
         Returns
@@ -102,7 +106,7 @@ class ColorConverter:
 
         Parameters
         ----------
-        color: RgbIntType
+        color : RgbIntType
             The RGB integer color.
 
         Returns
@@ -120,7 +124,7 @@ class ColorConverter:
 
         Parameters
         ----------
-        color: RgbFloatType
+        color : RgbFloatType
             The RGB float color.
 
         Returns
@@ -138,7 +142,7 @@ class ColorConverter:
 
         Parameters
         ----------
-        color: RgbIntType
+        color : RgbIntType
             The BGR integer color (channels (b, g, r)).
 
         Returns
@@ -156,7 +160,7 @@ class ColorConverter:
 
         Parameters
         ----------
-        color: RgbFloatType
+        color : RgbFloatType
             The BGR float color (channels (b, g, r) in 0.0-1.0).
 
         Returns
@@ -174,7 +178,7 @@ class ColorConverter:
 
         Parameters
         ----------
-        color: int
+        color : int
             The grayscale integer color (0-255).
 
         Returns
@@ -191,7 +195,7 @@ class ColorConverter:
 
         Parameters
         ----------
-        color: float
+        color : float
             The grayscale float color (0.0-1.0).
 
         Returns
@@ -208,7 +212,7 @@ class ColorConverter:
 
         Parameters
         ----------
-        color: HexType
+        color : HexType
             The HEX color string (e.g., "#ff0000" or "ff0000").
 
         Returns
@@ -218,10 +222,10 @@ class ColorConverter:
 
         Raises
         ------
-        ValueError:
+        ValueError
             If the HEX color string is invalid (not 6 hexadecimal characters).
         """
-        hex_color = color.lstrip('#')
+        hex_color = color.lstrip("#")
         if len(hex_color) != 6:
             raise ValueError(f"Invalid HEX color: {color}")
         r = int(hex_color[0:2], 16)

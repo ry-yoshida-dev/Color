@@ -1,188 +1,153 @@
 from __future__ import annotations
+
+import re
 from dataclasses import dataclass
-import random
+from typing import Self
+
+from typing_extensions import override
 
 from ..types import HexType
-from .rgb import RGBA, RGB_INT, RGB_FLOAT
 from .base_class import ColorContainer
+from .rgb import RGB_FLOAT, RGB_INT, RGBA
 
-@dataclass
+_HEX_PATTERN = re.compile(r"#[0-9a-fA-F]{6}")
+
+
+@dataclass(frozen=True)
 class Hex(ColorContainer[HexType]):
-    value: HexType
+    """
+    Color as a ``#rrggbb`` string. Upper- and lowercase digits are both accepted.
+    """
 
-    def __post_init__(self):
-        if self.value[0] != "#":
-            raise ValueError("Hex color must start with #")
-        if len(self.value) != 7:
-            raise ValueError("Hex color must be 7 characters long")
-        hex_str = self.value[1:]
-        if len(hex_str) != 6:
-            raise ValueError(f"Invalid HEX color: {self.value}")
-        if not all(c.isdigit() or c.lower() in "abcdef" for c in hex_str):
-            raise ValueError("Hex color must be a valid hex color")
+    def __post_init__(self) -> None:
+        if _HEX_PATTERN.fullmatch(self.value) is None:
+            raise ValueError(
+                f"Hex color must be '#' followed by 6 hexadecimal digits (got {self.value!r})"
+            )
 
     @classmethod
-    def create_random(cls) -> Hex:
-        """
-        Create a random color container.
-
-        Returns
-        -------
-        Hex: The random color container.
-        """
-        r = random.randint(0, 255)
-        g = random.randint(0, 255)
-        b = random.randint(0, 255)
-        hex_str = f"#{r:02x}{g:02x}{b:02x}"
-        return cls(value=hex_str)
+    @override
+    def create_random(cls) -> Self:
+        return cls.from_rgb_int(RGB_INT.create_random())
 
     @property
     def r(self) -> int:
+        """
+        Red channel in 0-255.
+        """
         return int(self.value[1:3], 16)
 
     @property
     def g(self) -> int:
+        """
+        Green channel in 0-255.
+        """
         return int(self.value[3:5], 16)
 
     @property
     def b(self) -> int:
+        """
+        Blue channel in 0-255.
+        """
         return int(self.value[5:7], 16)
 
     @classmethod
-    def from_rgb_int(
-        cls, 
-        color: RGB_INT
-        ) -> Hex:
-        """
-        Convert RGB_INT to Hex.
-
-        Parameters
-        ----------
-        color: RGB_INT
-            RGB_INT instance with value RgbInt (0-255)
-
-        Returns
-        -------
-        Hex
-            Hex instance
-        """
-        hex_str = f"#{color.r:02x}{color.g:02x}{color.b:02x}"
-        return cls(value=hex_str)
+    @override
+    def from_rgb_int(cls, color: RGB_INT) -> Self:
+        return cls(value=f"#{color.r:02x}{color.g:02x}{color.b:02x}")
 
     @classmethod
-    def from_rgba(
-        cls, 
-        color: RGBA
-        ) -> Hex:
+    def from_rgba(cls, color: RGBA) -> Self:
         """
-        Convert RGBA to Hex.
+        Build from an RGBA color, dropping alpha.
 
         Parameters
         ----------
-        color: RGBA
-            RGBA instance with value RgbaInt
+        color : RGBA
+            The RGBA color.
 
         Returns
         -------
-        Hex
-            Hex instance
+        Self
+            The color as lowercase ``#rrggbb``.
         """
-        hex_str = f"#{color.r:02x}{color.g:02x}{color.b:02x}"
-        return cls(value=hex_str)
+        return cls.from_rgb_int(color.to_rgb_int)
 
     @classmethod
-    def from_rgb_float(
-        cls, 
-        color: RGB_FLOAT
-        ) -> Hex:
+    def from_rgb_float(cls, color: RGB_FLOAT) -> Self:
         """
-        Convert RGB_FLOAT to Hex.
+        Build from RGB floats, rounding each channel to the nearest integer.
 
         Parameters
         ----------
-        color: RGB_FLOAT
-            RGB_FLOAT instance with value RgbFloat (0.0-1.0)
+        color : RGB_FLOAT
+            The color with channels in 0.0-1.0.
 
         Returns
         -------
-        Hex
-            Hex instance
+        Self
+            The color as lowercase ``#rrggbb``.
         """
-        r = round(color.r * 255)
-        g = round(color.g * 255)
-        b = round(color.b * 255)
-        hex_str = f"#{r:02x}{g:02x}{b:02x}"
-        return cls(value=hex_str)
+        return cls.from_rgb_int(color.to_rgb_int)
 
     @classmethod
-    def from_hex(
-        cls, 
-        color: Hex
-        ) -> Hex:
+    def from_hex(cls, color: Hex) -> Self:
         """
-        Convert the color to Hex format.
+        Copy another hex color.
 
         Parameters
         ----------
-        color: Hex
-            The color in Hex format.
+        color : Hex
+            The color to copy.
 
         Returns
         -------
-        Hex: The color in Hex format.
+        Self
+            The copied color.
         """
         return cls(value=color.value)
 
     @property
+    @override
     def to_rgb_int(self) -> RGB_INT:
-        """
-        Convert Hex to RGB_INT.
+        return RGB_INT.from_hex(self)
 
-        Returns
-        -------
-        RGB_INT
-            RGB_INT instance
+    def to_rgba(self, alpha: int = 255) -> RGBA:
         """
-        return RGB_INT(value=(self.r, self.g, self.b))
-
-    def to_rgba(
-        self, 
-        alpha: int = 255
-        ) -> RGBA:
-        """
-        Convert Hex to RGBA.
+        Convert to RGBA with the given alpha.
 
         Parameters
         ----------
-        alpha: int, optional
-            Alpha value (0-255), default is 255
+        alpha : int, default 255
+            Alpha channel in 0-255.
 
         Returns
         -------
         RGBA
-            RGBA instance
+            The color with alpha.
         """
-        return RGBA(value=(self.r, self.g, self.b, alpha))
+        return RGBA.from_hex(self, alpha=alpha)
 
     @property
     def to_rgb_float(self) -> RGB_FLOAT:
         """
-        Convert Hex to RGB_FLOAT.
+        Convert to RGB floats.
 
         Returns
         -------
         RGB_FLOAT
-            RGB_FLOAT instance
+            The color with channels in 0.0-1.0.
         """
-        return RGB_FLOAT(value=(self.r / 255.0, self.g / 255.0, self.b / 255.0))
+        return RGB_FLOAT.from_hex(self)
 
     @property
     def to_hex(self) -> Hex:
         """
-        Convert the color to Hex format.
+        Return this color.
 
         Returns
         -------
-        Hex: The color in Hex format.
+        Hex
+            This color.
         """
         return self

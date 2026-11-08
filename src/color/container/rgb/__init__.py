@@ -1,6 +1,6 @@
 from .rgb import RGB
-from .rgb_int import RGB_INT
 from .rgb_float import RGB_FLOAT
+from .rgb_int import RGB_INT
 from .rgba import RGBA
 
 __all__ = [

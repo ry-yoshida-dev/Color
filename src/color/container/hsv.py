@@ -1,8 +1,11 @@
 from __future__ import annotations
+
 import colorsys
-from dataclasses import dataclass
 import random
-from typing import TYPE_CHECKING
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Self
+
+from typing_extensions import override
 
 from ..types import HsvFloatType
 from .base_class import ColorContainer
@@ -13,82 +16,141 @@ if TYPE_CHECKING:
     from .rgb.rgb_float import RGB_FLOAT
 
 
-@dataclass
+@dataclass(frozen=True)
 class HSV(ColorContainer[HsvFloatType]):
     """
-    HSV color with hue, saturation, and value in [0.0, 1.0] (same convention as colorsys).
+    HSV color with hue, saturation, and value in 0.0-1.0, the convention of ``colorsys``.
     """
-
-    value: HsvFloatType
 
     def __post_init__(self) -> None:
         if len(self.value) != 3:
             raise ValueError(f"HSV must have 3 channels (got {len(self.value)})")
-        for ch_value in self.value:
-            if not (0.0 <= float(ch_value) <= 1.0):
-                raise ValueError(f"Value must be between 0.0 and 1.0 (got {self.value})")
+        if not all(0.0 <= channel <= 1.0 for channel in (self.h, self.s, self.v)):
+            raise ValueError(f"Value must be between 0.0 and 1.0 (got {self.value})")
 
     @classmethod
-    def create_random(cls) -> HSV:
-        """Create a random HSV color (uniform in h, s, v)."""
-        h = random.random()
-        s = random.random()
-        v = random.random()
-        return cls(value=(h, s, v))
+    @override
+    def create_random(cls) -> Self:
+        return cls(value=(random.random(), random.random(), random.random()))
 
     @property
     def h(self) -> float:
+        """
+        Hue in 0.0-1.0.
+        """
         return float(self.value[0])
 
     @property
     def s(self) -> float:
+        """
+        Saturation in 0.0-1.0.
+        """
         return float(self.value[1])
 
     @property
     def v(self) -> float:
+        """
+        Value (brightness) in 0.0-1.0.
+        """
         return float(self.value[2])
 
     @classmethod
-    def from_rgb_int(cls, color: RGB_INT) -> HSV:
-        """Build HSV from sRGB integers (0–255)."""
-        h, s, v = colorsys.rgb_to_hsv(color.r / 255.0, color.g / 255.0, color.b / 255.0)
-        return cls(value=(h, s, v))
+    @override
+    def from_rgb_int(cls, color: RGB_INT) -> Self:
+        return cls(
+            value=colorsys.rgb_to_hsv(color.r / 255.0, color.g / 255.0, color.b / 255.0)
+        )
 
     @classmethod
-    def from_rgb_float(cls, color: RGB_FLOAT) -> HSV:
-        """Build HSV from linear RGB channels in [0.0, 1.0]."""
-        h, s, v = colorsys.rgb_to_hsv(color.r, color.g, color.b)
-        return cls(value=(h, s, v))
+    def from_rgb_float(cls, color: RGB_FLOAT) -> Self:
+        """
+        Build from RGB floats without rounding.
+
+        Parameters
+        ----------
+        color : RGB_FLOAT
+            The color with channels in 0.0-1.0.
+
+        Returns
+        -------
+        Self
+            The color in HSV.
+        """
+        return cls(value=colorsys.rgb_to_hsv(color.r, color.g, color.b))
 
     @classmethod
-    def from_hex(cls, color: Hex) -> HSV:
-        """Build HSV from a hex color string."""
-        return cls.from_rgb_int(RGB_INT.from_hex(color))
+    def from_hex(cls, color: Hex) -> Self:
+        """
+        Build from a hex color.
+
+        Parameters
+        ----------
+        color : Hex
+            The color as ``#rrggbb``.
+
+        Returns
+        -------
+        Self
+            The color in HSV.
+        """
+        return cls.from_rgb_int(color.to_rgb_int)
 
     @classmethod
-    def from_hsv(cls, color: HSV) -> HSV:
-        """Copy from another HSV container."""
+    def from_hsv(cls, color: HSV) -> Self:
+        """
+        Copy another HSV color.
+
+        Parameters
+        ----------
+        color : HSV
+            The color to copy.
+
+        Returns
+        -------
+        Self
+            The copied color.
+        """
         return cls(value=color.value)
 
     @property
+    @override
     def to_rgb_int(self) -> RGB_INT:
-        """Convert to RGB integers (0–255)."""
-        r, g, b = colorsys.hsv_to_rgb(self.h, self.s, self.v)
-        return RGB_INT(value=(round(r * 255), round(g * 255), round(b * 255)))
+        return RGB_INT.from_rgb_float(self.to_rgb_float)
 
     @property
     def to_rgb_float(self) -> RGB_FLOAT:
-        """Convert to RGB float channels in [0.0, 1.0]."""
+        """
+        Convert to RGB floats without rounding.
+
+        Returns
+        -------
+        RGB_FLOAT
+            The color with channels in 0.0-1.0.
+        """
         from .rgb.rgb_float import RGB_FLOAT
 
-        r, g, b = colorsys.hsv_to_rgb(self.h, self.s, self.v)
-        return RGB_FLOAT(value=(r, g, b))
+        return RGB_FLOAT(value=colorsys.hsv_to_rgb(self.h, self.s, self.v))
 
     @property
     def to_hex(self) -> Hex:
-        """Convert to #rrggbb hex."""
+        """
+        Convert to a hex color, rounding each channel to the nearest integer.
+
+        Returns
+        -------
+        Hex
+            The color as ``#rrggbb``.
+        """
         return self.to_rgb_int.to_hex
 
     @property
     def to_hsv(self) -> HSV:
+        """
+        Return this color.
+
+        Returns
+        -------
+        HSV
+            This color.
+        """
         return self
