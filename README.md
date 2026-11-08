@@ -2,40 +2,31 @@
 
 ## Overview
 
-Color (`color`) is a Python package for color utilities.
-It provides color conversion helpers, ID-based color assignment, and ratio-to-color mapping.
+`color` converts colors between representations and assigns colors to identifiers and ratios.
 
-For more details, see [src/color/README.md](src/color/README.md).
+| Component | Purpose |
+| --- | --- |
+| `ColorContainer` (`RGB_INT`, `RGB_FLOAT`, `RGBA`, `Hex`, `HSV`) | Validated, immutable color values that convert into one another |
+| `ColorConverter` | Conversions between plain tuples: RGB, BGR, grayscale, and hex |
+| `ID2IntColor` | A random color per identifier, stable across lookups |
+| `Ratio2IntColor` | A color bin for a ratio in [0, 1], such as a confidence score |
+
+See [src/color/README.md](src/color/README.md) for the package layout.
 
 ## Installation
-
-From the package root (the directory containing `pyproject.toml`):
 
 ```bash
 pip install .
 ```
 
-For development, install in editable mode:
-
-```bash
-pip install -e .
-```
-
-Dependencies are installed automatically.
-
-## Example
-
-After installing the package, import it from any directory:
+## Usage
 
 ```python
-from color import ColorConverter, ID2IntColor, Ratio2IntColor
+from color import ColorContainer, ColorConverter, ID2IntColor, Ratio2IntColor
 
-rgb = (255, 128, 0)
-hex_color = ColorConverter.RGB_INT2HEX(rgb)
+hex_color = ColorConverter.RGB_INT2HEX((255, 128, 0))  # "#ff8000"
+rgba = ColorContainer.register("#ff8000").to_rgb_int.to_rgba(alpha=128)
 
-id_mapper = ID2IntColor()
-track_color = id_mapper.get_bgr_int_color("track-001")
-
-ratio_mapper = Ratio2IntColor()
-score_color = ratio_mapper.get_rgb_int_color(0.72)
+track_color = ID2IntColor().get_bgr_int_color("track-001")
+score_color = Ratio2IntColor().get_rgb_int_color(0.72)
 ```

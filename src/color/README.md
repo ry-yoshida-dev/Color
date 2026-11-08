@@ -2,20 +2,23 @@
 
 ## Overview
 
-This folder contains programs about color.
+Color representations, conversions between them, and color assignment. Public names are re-exported from
+[`__init__.py`](./__init__.py).
 
 ## Components
 
 | Component | Description |
 | --------- | ----------- |
-| [color_converter.py](color_converter.py) | Program to convert colors from one format to another |
-| [id2color.py](id2color.py) | Program to assign random colors for each ID |
-| [ratio2colors.py](ratio2colors.py) | Program to convert values in [0,1] range (like confidence) to colors |
+| [container/](./container/README.md) | `ColorContainer` and its validated, immutable color values |
+| [color_format.py](./color_format.py) | `ColorFormat`: infers the format of a raw value and maps it to its container |
+| [color_converter.py](./color_converter.py) | `ColorConverter`: conversions between plain RGB, BGR, grayscale, and hex values |
+| [id2color.py](./id2color.py) | `ID2IntColor`: a random color per identifier |
+| [ratio2colors.py](./ratio2colors.py) | `Ratio2IntColor`: a color bin for a ratio in [0, 1] |
+| [types.py](./types.py) | Type aliases for raw color values |
+| [py.typed](./py.typed) | Marker declaring the package as typed for static analysers |
 
-## Color Sample
+## Examples
 
-The image below shows color samples for the `ratio2colors` function, which converts confidence values (0.0 to 1.0) into corresponding colors:
+The default bins of `Ratio2IntColor`, from 0.0 on the left to 1.0 on the right:
 
-![Color Sample](img/color.png)
-
-
+![Ratio2IntColor bins](img/color.png)
