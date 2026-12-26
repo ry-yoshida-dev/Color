@@ -8,7 +8,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for backwards compatibility when using relative exclude-newer values.
+exclude-newer = "2026-12-19T11:43:30.270514Z"
 exclude-newer-span = "P7D"
 
 [[package]]
@@ -89,7 +89,7 @@ wheels = [
 
 [[package]]
 name = "color"
-version = "0.0.1"
+version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
@@ -117,8 +117,8 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "basedpyright", specifier = ">=1.40.2" },
-    { name = "dataclass-initializer", git = "https://github.com/ry-yoshida-dev/DataclassInitializer.git?rev=main" },
-    { name = "dictconfig-handler", git = "https://github.com/ry-yoshida-dev/DictConfigHandler.git?rev=auto-refactoring" },
+    { name = "dataclass-initializer", git = "https://github.com/ry-yoshida-dev/DataclassInitializer.git" },
+    { name = "dictconfig-handler", git = "https://github.com/ry-yoshida-dev/DictConfigHandler.git" },
     { name = "mypy", specifier = ">=2.4.1" },
     { name = "omegaconf", specifier = ">=2.3" },
     { name = "pytest", specifier = ">=9.2.0" },
@@ -137,7 +137,7 @@ wheels = [
 [[package]]
 name = "dataclass-initializer"
 version = "0.1.0"
-source = { git = "https://github.com/ry-yoshida-dev/DataclassInitializer.git?rev=main#2d80f056935ae545f61230bdefd7dbf47382bf65" }
+source = { git = "https://github.com/ry-yoshida-dev/DataclassInitializer.git#098d2020553ee63033df2eb523317ad6cd03c73c" }
 dependencies = [
     { name = "omegaconf" },
 ]
@@ -145,7 +145,7 @@ dependencies = [
 [[package]]
 name = "dictconfig-handler"
 version = "0.1.0"
-source = { git = "https://github.com/ry-yoshida-dev/DictConfigHandler.git?rev=auto-refactoring#0b661d8f2857c9e0e6c9e14d9a427c8aa6239cf4" }
+source = { git = "https://github.com/ry-yoshida-dev/DictConfigHandler.git#96b0b584648362812e3e9eb847f93c3fbbb1a67f" }
 dependencies = [
     { name = "dataclass-initializer" },
     { name = "omegaconf" },
