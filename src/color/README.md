@@ -14,7 +14,7 @@ Color representations, conversions between them, and color assignment. Public na
 | [color_converter.py](./color_converter.py) | `ColorConverter`: conversions between plain RGB, BGR, grayscale, and hex values |
 | [palette/](./palette/README.md) | `CategoricalPalette` and its curated presets |
 | [contrast/](./contrast/README.md) | WCAG luminance and contrast, and readable text color choice |
-| [configs/](./configs/README.md) | Plain-value configurations of palettes and text colors for YAML and Hydra |
+| [configs/](./configs/README.md) | Plain-value configurations of palettes for YAML and Hydra |
 | [id2color.py](./id2color.py) | `ID2IntColor`: a random or palette color per identifier |
 | [ratio2colors.py](./ratio2colors.py) | `Ratio2IntColor`: a color bin for a ratio in [0, 1] |
 | [types.py](./types.py) | Type aliases for raw color values |

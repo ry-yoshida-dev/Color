@@ -1,6 +1,6 @@
 from .color_converter import ColorConverter
 from .color_format import ColorFormat
-from .configs import PaletteConfig, ReadableTextColorConfig
+from .configs import PaletteConfig
 from .container import ColorContainer
 from .contrast import ReadableTextColor, WCAGContrast
 from .id2color import ID2IntColor
@@ -28,7 +28,6 @@ __all__ = [
     "PalettePreset",
     "Ratio2IntColor",
     "ReadableTextColor",
-    "ReadableTextColorConfig",
     "RgbFloatType",
     "RgbIntType",
     "RgbaIntType",
