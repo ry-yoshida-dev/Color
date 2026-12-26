@@ -9,8 +9,8 @@ measures contrast for readable text.
 | --- | --- |
 | `ColorContainer` (`RGB_INT`, `RGB_FLOAT`, `RGBA`, `Hex`, `HSV`) | Validated, immutable color values that convert into one another |
 | `ColorConverter` | Conversions between plain tuples: RGB, BGR, grayscale, and hex |
-| `CategoricalPalette`, `PalettePreset` | Curated palettes (vivid, bright, Okabe-Ito, Tableau 10) or custom colors mapping keys or identifiers to colors, built directly from YAML |
-| `ID2IntColor` | A random or palette color per identifier, stable across lookups |
+| `CategoricalPalette`, `PalettePreset` | Curated palettes (vivid, bright, Okabe-Ito, Tableau 10) or custom colors mapping integer keys to colors, built directly from YAML |
+| `ID2IntColor` | A random color per identifier, stable across lookups |
 | `Ratio2IntColor` | A color bin for a ratio in [0, 1], such as a confidence score |
 | `WCAGContrast`, `ReadableTextColor` | WCAG relative luminance and contrast ratios, and dark or light text per background |
 
