@@ -1,0 +1,26 @@
+# Changelog
+
+All notable changes are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/); before 1.0.0, a minor version may break
+the API.
+
+## [0.2.0] - Unreleased
+
+### Added
+
+- `CategoricalPalette` builds directly from a YAML or Hydra section with `DataclassInitializer`:
+  `{preset: okabe_ito}` or `{colors: [{value: '#ff0000'}, ...]}`; the defaults build the vivid preset.
+- `CategoricalPalette.preset` and `CategoricalPalette.resolved_colors`, the colors keys are assigned
+  (the custom colors when given, otherwise the preset's).
+- `CategoricalPalette.from_colors` builds a palette from colors in any representation.
+
+### Changed
+
+- `CategoricalPalette.colors` is `tuple[Hex, ...]` of custom colors and may be empty, in which case
+  `preset` supplies the colors; build palettes of other representations with `from_colors`.
+
+### Removed
+
+- `PaletteConfig` and the `color.configs` package: `CategoricalPalette` itself is the YAML section
+  (`hex_colors: ['#ff0000']` becomes `colors: [{value: '#ff0000'}]`, and `.build()` is no longer needed).

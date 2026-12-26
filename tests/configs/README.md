@@ -2,10 +2,10 @@
 
 ## Overview
 
-Tests for the plain-value configurations in `color.configs`.
+Tests building the runtime classes directly from dicts and YAML with `DataclassInitializer`.
 
 ## Components
 
 | Component | Description |
 | --------- | ----------- |
-| [test_configs.py](./test_configs.py) | Building palettes and text color choosers from dicts and OmegaConf YAML, defaults and validation |
+| [test_configs.py](./test_configs.py) | `CategoricalPalette` and `ReadableTextColor` from dicts and OmegaConf YAML, defaults and validation |

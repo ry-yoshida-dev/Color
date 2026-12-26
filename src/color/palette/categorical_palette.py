@@ -18,35 +18,33 @@ class CategoricalPalette:
     """
     Ordered colors for categories, assigned to integer keys or string identifiers the same way on every call.
 
-    Key ``k`` gets ``colors[k % len(colors)]``, so class indices or track ids keep their color across frames, runs
-    and processes; negative keys wrap around like positive ones.
+    Key ``k`` gets ``resolved_colors[k % len(resolved_colors)]``, so class indices or track ids keep their color
+    across frames, runs and processes; negative keys wrap around like positive ones.
+
+    The palette is one of the curated presets or a list of custom colors, and builds directly from a YAML or Hydra
+    section with ``DataclassInitializer``, such as ``{preset: okabe_ito}`` or
+    ``{colors: [{value: '#ff0000'}, {value: '#00ff00'}]}``; the defaults build the vivid preset.
 
     Attributes
     ----------
-    colors : tuple[ColorContainer[ColorType], ...]
-        Colors in key order, in any representation; alpha is ignored.
-
-    Raises
-    ------
-    ValueError
-        If ``colors`` is empty.
+    preset : PalettePreset
+        Curated palette used when ``colors`` is empty, written by its value, such as ``vivid``.
+    colors : tuple[color.container.Hex, ...]
+        Custom colors in key order; when given they replace ``preset``.
     """
 
-    colors: tuple[ColorContainer[ColorType], ...]
-
-    def __post_init__(self) -> None:
-        if not self.colors:
-            raise ValueError("a palette needs at least one color.")
+    preset: PalettePreset = PalettePreset.VIVID
+    colors: tuple[Hex, ...] = ()
 
     @classmethod
     def from_hex(cls, hex_colors: Sequence[str]) -> CategoricalPalette:
         """
-        Build a palette from hex strings.
+        Build a palette of custom colors from hex strings.
 
         Parameters
         ----------
         hex_colors : Sequence[str]
-            Colors such as ``"#ff8000"``.
+            Colors such as ``"#ff8000"``, in key order.
 
         Returns
         -------
@@ -58,7 +56,35 @@ class CategoricalPalette:
         ValueError
             If ``hex_colors`` is empty or a string is not ``#rrggbb``.
         """
+        if not hex_colors:
+            raise ValueError("a palette needs at least one color.")
         return cls(colors=tuple(Hex(value=hex_color) for hex_color in hex_colors))
+
+    @classmethod
+    def from_colors(
+        cls, colors: Sequence[ColorContainer[ColorType]]
+    ) -> CategoricalPalette:
+        """
+        Build a palette of custom colors given in any representation.
+
+        Parameters
+        ----------
+        colors : Sequence[ColorContainer[ColorType]]
+            Colors in key order; alpha is dropped.
+
+        Returns
+        -------
+        CategoricalPalette
+            The palette.
+
+        Raises
+        ------
+        ValueError
+            If ``colors`` is empty.
+        """
+        if not colors:
+            raise ValueError("a palette needs at least one color.")
+        return cls(colors=tuple(Hex.from_rgb_int(color.to_rgb_int) for color in colors))
 
     @classmethod
     def from_preset(cls, preset: PalettePreset) -> CategoricalPalette:
@@ -75,21 +101,30 @@ class CategoricalPalette:
         CategoricalPalette
             The palette.
         """
-        return cls.from_hex(preset.hex_colors)
+        return cls(preset=preset)
+
+    @cached_property
+    def resolved_colors(self) -> tuple[Hex, ...]:
+        """
+        The colors keys are assigned, in key order: ``colors`` when given, otherwise those of ``preset``.
+        """
+        if self.colors:
+            return self.colors
+        return tuple(Hex(value=hex_color) for hex_color in self.preset.hex_colors)
 
     def __len__(self) -> int:
         """
         Return the number of colors.
         """
-        return len(self.colors)
+        return len(self.resolved_colors)
 
     @cached_property
     def rgb(self) -> NDArray[np.uint8]:
         """
-        The colors as a read-only RGB array, shape (len(colors), 3).
+        The colors as a read-only RGB array, shape (len(palette), 3), computed once.
         """
         values: NDArray[np.uint8] = np.array(
-            [color.to_rgb_int.value for color in self.colors], dtype=np.uint8
+            [color.to_rgb_int.value for color in self.resolved_colors], dtype=np.uint8
         ).reshape(-1, 3)
         values.setflags(write=False)
         return values
@@ -108,7 +143,8 @@ class CategoricalPalette:
         RGB_INT
             Its color.
         """
-        return self.colors[key % len(self.colors)].to_rgb_int
+        colors: tuple[Hex, ...] = self.resolved_colors
+        return colors[key % len(colors)].to_rgb_int
 
     def colors_of(self, keys: ArrayLike) -> NDArray[np.uint8]:
         """
@@ -132,7 +168,7 @@ class CategoricalPalette:
         values: NDArray[np.generic] = np.asarray(keys)
         if values.size > 0 and not np.issubdtype(values.dtype, np.integer):
             raise TypeError(f"keys must be integers. got {values.dtype}")
-        return self.rgb[np.mod(values.astype(np.int64), len(self.colors))]
+        return self.rgb[np.mod(values.astype(np.int64), len(self.rgb))]
 
     def color_of_id(self, identifier: str) -> RGB_INT:
         """
