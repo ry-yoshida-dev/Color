@@ -15,7 +15,7 @@ Pytest suite, laid out like `src/color`.
 | [container/](./container/README.md) | Color containers |
 | [palette/](./palette/README.md) | Categorical palettes |
 | [contrast/](./contrast/README.md) | Contrast and readable text colors |
-| [configs/](./configs/README.md) | Configurations built from dicts and YAML |
+| [configs/](./configs/README.md) | Runtime classes built from dicts and YAML |
 
 ## Examples
 

@@ -4,35 +4,32 @@ from dataclass_initializer import DataclassInitializer
 from dictconfig_handler import DictConfigHandler
 from omegaconf import DictConfig, OmegaConf
 
-from color import (
-    CategoricalPalette,
-    PaletteConfig,
-    PalettePreset,
-    ReadableTextColor,
-)
+from color import CategoricalPalette, PalettePreset, ReadableTextColor
 from color.container import Hex
 
 
 def test_palette_from_a_preset_name() -> None:
-    config = DataclassInitializer.build(PaletteConfig, {"preset": "okabe_ito"})
-    assert config.build() == CategoricalPalette.from_preset(PalettePreset.OKABE_ITO)
+    palette = DataclassInitializer.build(CategoricalPalette, {"preset": "okabe_ito"})
+    assert palette == CategoricalPalette.from_preset(PalettePreset.OKABE_ITO)
+    assert len(palette) == len(PalettePreset.OKABE_ITO.hex_colors)
 
 
-def test_palette_from_custom_hex_colors_in_yaml() -> None:
-    yaml = "visualization:\n  palette:\n    hex_colors: ['#ff0000', '#00FF00']\n"
+def test_palette_from_custom_colors_in_yaml() -> None:
+    yaml = "visualization:\n  palette:\n    colors: [{value: '#ff0000'}, {value: '#00FF00'}]\n"
     root = OmegaConf.create(yaml)
     assert isinstance(root, DictConfig)
-    palette = (
-        DictConfigHandler(root)
-        .build_dataclass(PaletteConfig, "visualization.palette")
-        .build()
+    palette = DictConfigHandler(root).build_dataclass(
+        CategoricalPalette, "visualization.palette"
     )
+    assert palette.colors == (Hex(value="#ff0000"), Hex(value="#00FF00"))
     np.testing.assert_array_equal(palette.rgb, [[255, 0, 0], [0, 255, 0]])
 
 
 def test_defaults_build_the_default_objects() -> None:
-    assert PaletteConfig().build() == CategoricalPalette.from_preset(
-        PalettePreset.VIVID
+    assert DataclassInitializer.build(CategoricalPalette, {}) == CategoricalPalette()
+    assert (
+        CategoricalPalette().resolved_colors
+        == CategoricalPalette.from_preset(PalettePreset.VIVID).resolved_colors
     )
     assert DataclassInitializer.build(ReadableTextColor, {}) == ReadableTextColor()
 
@@ -51,9 +48,13 @@ def test_readable_text_color_from_yaml() -> None:
 
 def test_invalid_configs_are_rejected() -> None:
     with pytest.raises(ValueError):
-        _ = DataclassInitializer.build(PaletteConfig, {"preset": "rainbow"})
+        _ = DataclassInitializer.build(CategoricalPalette, {"preset": "rainbow"})
     with pytest.raises(ValueError):
-        _ = PaletteConfig(hex_colors=("red",)).build()
+        _ = DataclassInitializer.build(
+            CategoricalPalette, {"colors": [{"value": "red"}]}
+        )
+    with pytest.raises(ValueError):
+        _ = DataclassInitializer.build(CategoricalPalette, {"hex_colors": ["#ff0000"]})
     with pytest.raises(ValueError):
         _ = DataclassInitializer.build(ReadableTextColor, {"unknown": 1})
     with pytest.raises(ValueError):

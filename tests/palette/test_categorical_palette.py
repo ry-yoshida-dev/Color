@@ -46,13 +46,26 @@ def test_colors_of_rejects_non_integer_keys() -> None:
         )
 
 
-def test_rgb_is_read_only_and_matches_colors() -> None:
-    palette = CategoricalPalette(
-        colors=(Hex(value="#102030"), RGB_INT(value=(1, 2, 3)))
+def test_rgb_is_read_only_cached_and_matches_colors() -> None:
+    palette = CategoricalPalette.from_colors(
+        [Hex(value="#102030"), RGB_INT(value=(1, 2, 3))]
     )
+    assert palette.colors == (Hex(value="#102030"), Hex(value="#010203"))
     np.testing.assert_array_equal(palette.rgb, [[16, 32, 48], [1, 2, 3]])
+    assert palette.rgb is palette.rgb
     with pytest.raises(ValueError):
         palette.rgb[0, 0] = 0
+
+
+def test_custom_colors_replace_the_preset() -> None:
+    palette = CategoricalPalette(
+        preset=PalettePreset.OKABE_ITO, colors=(Hex(value="#ff0000"),)
+    )
+    assert palette.resolved_colors == (Hex(value="#ff0000"),)
+    assert len(palette) == 1
+    assert CategoricalPalette(preset=PalettePreset.BRIGHT).resolved_colors == tuple(
+        Hex(value=value) for value in PalettePreset.BRIGHT.hex_colors
+    )
 
 
 def test_identifier_colors_are_stable_and_spread() -> None:
@@ -67,8 +80,10 @@ def test_identifier_colors_are_stable_and_spread() -> None:
     ) == len(palette)
 
 
-def test_empty_palette_is_rejected() -> None:
+def test_empty_or_invalid_custom_colors_are_rejected() -> None:
     with pytest.raises(ValueError, match="at least one"):
-        _ = CategoricalPalette(colors=())
+        _ = CategoricalPalette.from_hex([])
+    with pytest.raises(ValueError, match="at least one"):
+        _ = CategoricalPalette.from_colors([])
     with pytest.raises(ValueError):
         _ = CategoricalPalette.from_hex(["red"])
