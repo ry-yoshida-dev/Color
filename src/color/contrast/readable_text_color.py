@@ -5,7 +5,7 @@ from dataclasses import dataclass
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
-from ..container import RGB_INT, ColorContainer
+from ..container import RGB_INT, ColorContainer, Hex
 from ..types import ColorType
 from .wcag_contrast import WCAGContrast
 
@@ -19,11 +19,14 @@ class ReadableTextColor:
     saturated backgrounds reads as cleaner even where dark text would contrast slightly more; otherwise the color
     with the higher contrast is chosen, so yellow backgrounds get dark text and blue or red ones light text.
 
+    The colors are ``Hex`` so a YAML or Hydra section such as ``{dark: {value: '#000000'}}`` builds the chooser
+    directly with ``DataclassInitializer``.
+
     Attributes
     ----------
-    dark : ColorContainer[ColorType]
+    dark : Hex
         Text color for light backgrounds.
-    light : ColorContainer[ColorType]
+    light : Hex
         Text color for dark and saturated backgrounds.
     minimum_light_contrast : float
         Contrast ratio from which the light color is preferred; 21 always picks the higher contrast.
@@ -34,8 +37,8 @@ class ReadableTextColor:
         If ``minimum_light_contrast`` is outside ``[1, 21]``, the range of contrast ratios.
     """
 
-    dark: ColorContainer[ColorType] = RGB_INT(value=(20, 20, 24))
-    light: ColorContainer[ColorType] = RGB_INT(value=(255, 255, 255))
+    dark: Hex = Hex(value="#141418")
+    light: Hex = Hex(value="#ffffff")
     minimum_light_contrast: float = 3.0
 
     def __post_init__(self) -> None:
@@ -101,9 +104,7 @@ class ReadableTextColor:
             is_dark[..., np.newaxis], self._rgb(self.dark), self._rgb(self.light)
         ).astype(np.uint8)
 
-    def for_background(
-        self, background: ColorContainer[ColorType]
-    ) -> ColorContainer[ColorType]:
+    def for_background(self, background: ColorContainer[ColorType]) -> Hex:
         """
         Choose the text color for one background.
 
@@ -114,7 +115,7 @@ class ReadableTextColor:
 
         Returns
         -------
-        ColorContainer[ColorType]
+        Hex
             ``dark`` or ``light``.
         """
         return self.dark if bool(self.is_dark_on(self._rgb(background))) else self.light

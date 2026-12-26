@@ -9,7 +9,6 @@ from color import (
     PaletteConfig,
     PalettePreset,
     ReadableTextColor,
-    ReadableTextColorConfig,
 )
 from color.container import Hex
 
@@ -35,17 +34,18 @@ def test_defaults_build_the_default_objects() -> None:
     assert PaletteConfig().build() == CategoricalPalette.from_preset(
         PalettePreset.VIVID
     )
-    chooser = ReadableTextColorConfig().build()
-    default = ReadableTextColor()
-    assert chooser.dark.to_rgb_int == default.dark.to_rgb_int
-    assert chooser.light.to_rgb_int == default.light.to_rgb_int
-    assert chooser.minimum_light_contrast == default.minimum_light_contrast
+    assert DataclassInitializer.build(ReadableTextColor, {}) == ReadableTextColor()
 
 
-def test_readable_text_color_from_a_config() -> None:
-    cfg = {"dark": "#000000", "minimum_light_contrast": 4.5}
-    chooser = DataclassInitializer.build(ReadableTextColorConfig, cfg).build()
+def test_readable_text_color_from_yaml() -> None:
+    yaml = "label:\n  text_color:\n    dark: {value: '#000000'}\n    minimum_light_contrast: 4.5\n"
+    root = OmegaConf.create(yaml)
+    assert isinstance(root, DictConfig)
+    chooser = DictConfigHandler(root).build_dataclass(
+        ReadableTextColor, "label.text_color"
+    )
     assert chooser.dark == Hex(value="#000000")
+    assert chooser.light == ReadableTextColor().light
     assert chooser.minimum_light_contrast == 4.5
 
 
@@ -55,4 +55,6 @@ def test_invalid_configs_are_rejected() -> None:
     with pytest.raises(ValueError):
         _ = PaletteConfig(hex_colors=("red",)).build()
     with pytest.raises(ValueError):
-        _ = DataclassInitializer.build(ReadableTextColorConfig, {"unknown": 1})
+        _ = DataclassInitializer.build(ReadableTextColor, {"unknown": 1})
+    with pytest.raises(ValueError):
+        _ = DataclassInitializer.build(ReadableTextColor, {"dark": {"value": "black"}})

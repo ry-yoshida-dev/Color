@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "color"
-version = "0.0.1"
+version = "0.1.1"
 authors = [
   { name = "Ryuto Yoshida" },
 ]
@@ -38,12 +38,22 @@ color = ["py.typed"]
 
 [tool.uv]
 exclude-newer = "7 days"
+exclude-newer-package = {dataclass-initializer = false, dictconfig-handler = false}
+
+[[tool.uv.index]]
+name = "ry-yoshida-dev"
+url = "https://ry-yoshida-dev.github.io/python-index/simple/"
+explicit = true
+
+[tool.uv.sources]
+dataclass-initializer = {index = "ry-yoshida-dev"}
+dictconfig-handler = {index = "ry-yoshida-dev"}
 
 [dependency-groups]
 dev = [
     "basedpyright>=1.40.2",
-    "dataclass-initializer @ git+https://github.com/ry-yoshida-dev/DataclassInitializer.git@main",
-    "dictconfig-handler @ git+https://github.com/ry-yoshida-dev/DictConfigHandler.git@auto-refactoring",
+    "dataclass-initializer>=0.2.0",
+    "dictconfig-handler>=0.2.0",
     "mypy>=2.4.1",
     "omegaconf>=2.3",
     "pytest>=9.2.0",

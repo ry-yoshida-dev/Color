@@ -10,4 +10,3 @@ and turned into the runtime objects with `build()`.
 | Component | Description |
 | --------- | ----------- |
 | [palette.py](./palette.py) | `PaletteConfig`: a palette preset by name or custom hex colors |
-| [readable_text_color.py](./readable_text_color.py) | `ReadableTextColorConfig`: dark and light hex text colors and the light-preference threshold |
