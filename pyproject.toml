@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "color"
-version = "0.1.0"
+version = "0.1.1"
 authors = [
   { name = "Ryuto Yoshida" },
 ]
@@ -38,6 +38,12 @@ color = ["py.typed"]
 
 [tool.uv]
 exclude-newer = "7 days"
+exclude-newer-package = {dataclass-initializer = false, dictconfig-handler = false}
+
+[[tool.uv.index]]
+name = "ry-yoshida-dev"
+url = "https://ry-yoshida-dev.github.io/python-index/simple/"
+explicit = true
 
 [dependency-groups]
 dev = [
