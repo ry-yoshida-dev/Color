@@ -42,8 +42,8 @@ exclude-newer = "7 days"
 [dependency-groups]
 dev = [
     "basedpyright>=1.40.2",
-    "dataclass-initializer @ git+https://github.com/ry-yoshida-dev/DataclassInitializer.git",
-    "dictconfig-handler @ git+https://github.com/ry-yoshida-dev/DictConfigHandler.git",
+    "dataclass-initializer @ git+https://github.com/ry-yoshida-dev/DataclassInitializer.git@main",
+    "dictconfig-handler @ git+https://github.com/ry-yoshida-dev/DictConfigHandler.git@auto-refactoring",
     "mypy>=2.4.1",
     "omegaconf>=2.3",
     "pytest>=9.2.0",
