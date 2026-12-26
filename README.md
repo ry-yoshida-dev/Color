@@ -2,14 +2,17 @@
 
 ## Overview
 
-`color` converts colors between representations and assigns colors to identifiers and ratios.
+`color` converts colors between representations, assigns colors to categories, identifiers and ratios, and
+measures contrast for readable text.
 
 | Component | Purpose |
 | --- | --- |
 | `ColorContainer` (`RGB_INT`, `RGB_FLOAT`, `RGBA`, `Hex`, `HSV`) | Validated, immutable color values that convert into one another |
 | `ColorConverter` | Conversions between plain tuples: RGB, BGR, grayscale, and hex |
-| `ID2IntColor` | A random color per identifier, stable across lookups |
+| `CategoricalPalette`, `PalettePreset` | Curated palettes (vivid, bright, Okabe-Ito, Tableau 10) mapping keys or identifiers to colors |
+| `ID2IntColor` | A random or palette color per identifier, stable across lookups |
 | `Ratio2IntColor` | A color bin for a ratio in [0, 1], such as a confidence score |
+| `WCAGContrast`, `ReadableTextColor` | WCAG relative luminance and contrast ratios, and dark or light text per background |
 
 See [src/color/README.md](src/color/README.md) for the package layout.
 
@@ -23,10 +26,16 @@ pip install .
 
 ```python
 from color import ColorContainer, ColorConverter, ID2IntColor, Ratio2IntColor
+from color import CategoricalPalette, PalettePreset, ReadableTextColor
 
 hex_color = ColorConverter.RGB_INT2HEX((255, 128, 0))  # "#ff8000"
 rgba = ColorContainer.register("#ff8000").to_rgb_int.to_rgba(alpha=128)
 
 track_color = ID2IntColor().get_bgr_int_color("track-001")
 score_color = Ratio2IntColor().get_rgb_int_color(0.72)
+
+palette = CategoricalPalette.from_preset(PalettePreset.OKABE_ITO)
+class_colors = palette.colors_of(class_indices)  # uint8 RGB, shape (N, 3)
+# Dark text on yellow plates, white text on blue ones.
+text_colors = ReadableTextColor().for_backgrounds(class_colors)
 ```
