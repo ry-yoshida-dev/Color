@@ -7,6 +7,8 @@ the API.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-28
+
 ### Changed
 
 - **Breaking:** classes named like colors or conversion functions are named after what they do. Behavior is unchanged.

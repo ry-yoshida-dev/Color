@@ -8,7 +8,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-20T23:47:49.140191Z"
+exclude-newer = "2026-12-20T23:47:50.1381Z"
 exclude-newer-span = "P7D"
 
 [options.exclude-newer-package]
@@ -93,7 +93,7 @@ wheels = [
 
 [[package]]
 name = "color"
-version = "0.3.0"
+version = "0.4.0"
 source = { editable = "." }
 dependencies = [
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
