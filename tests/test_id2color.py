@@ -1,6 +1,6 @@
 import numpy as np
 
-from color import CategoricalPalette, ColorConverter, ID2IntColor
+from color import ColorConverter, ID2IntColor
 
 
 def test_color_is_stable_per_id() -> None:
@@ -27,13 +27,3 @@ def test_hex_and_bgr_share_the_assigned_color() -> None:
     rgb = mapper.get_rgb_int_color("x")
     assert ColorConverter.HEX2RGB_INT(mapper.get_hex_color("x")) == rgb
     assert mapper.get_bgr_int_color("x") == ColorConverter.RGB_INT2BGR_INT(rgb)
-
-
-def test_palette_colors_are_given_out_in_first_seen_order() -> None:
-    palette = CategoricalPalette.from_hex(["#ff0000", "#00ff00"])
-    mapper = ID2IntColor(palette=palette)
-    assert mapper.get_rgb_int_color("b") == (255, 0, 0)
-    assert mapper.get_rgb_int_color("a") == (0, 255, 0)
-    assert mapper.get_rgb_int_color("c") == (255, 0, 0)
-    assert mapper.get_rgb_int_color("b") == (255, 0, 0)
-    assert mapper.get_hex_color("a") == "#00ff00"

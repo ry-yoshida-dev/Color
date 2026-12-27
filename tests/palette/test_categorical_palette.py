@@ -1,5 +1,3 @@
-import hashlib
-
 import numpy as np
 import pytest
 
@@ -66,18 +64,6 @@ def test_custom_colors_replace_the_preset() -> None:
     assert CategoricalPalette(preset=PalettePreset.BRIGHT).resolved_colors == tuple(
         Hex(value=value) for value in PalettePreset.BRIGHT.hex_colors
     )
-
-
-def test_identifier_colors_are_stable_and_spread() -> None:
-    palette = CategoricalPalette.from_preset(PalettePreset.VIVID)
-    # BLAKE2b is fixed, unlike Python's salted hash, so the color of an identifier never changes between runs.
-    expected = int.from_bytes(
-        hashlib.blake2b(b"track-7", digest_size=8).digest(), "big"
-    ) % len(palette)
-    assert palette.color_of_id("track-7") == palette.color_of(expected)
-    assert len(
-        {palette.color_of_id(f"id-{index}").to_hex.value for index in range(200)}
-    ) == len(palette)
 
 
 def test_empty_or_invalid_custom_colors_are_rejected() -> None:

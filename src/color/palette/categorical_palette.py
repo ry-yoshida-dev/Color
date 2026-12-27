@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import hashlib
 from collections.abc import Sequence
 from dataclasses import dataclass
 from functools import cached_property
@@ -16,7 +15,7 @@ from .palette_preset import PalettePreset
 @dataclass(frozen=True)
 class CategoricalPalette:
     """
-    Ordered colors for categories, assigned to integer keys or string identifiers the same way on every call.
+    Ordered colors for categories, assigned to integer keys the same way on every call.
 
     Key ``k`` gets ``resolved_colors[k % len(resolved_colors)]``, so class indices or track ids keep their color
     across frames, runs and processes; negative keys wrap around like positive ones.
@@ -169,25 +168,3 @@ class CategoricalPalette:
         if values.size > 0 and not np.issubdtype(values.dtype, np.integer):
             raise TypeError(f"keys must be integers. got {values.dtype}")
         return self.rgb[np.mod(values.astype(np.int64), len(self.rgb))]
-
-    def color_of_id(self, identifier: str) -> RGB_INT:
-        """
-        Look up the color of a string identifier, the same in every process.
-
-        The identifier is hashed with BLAKE2b, so unlike Python's ``hash`` the color does not change between runs;
-        distinct identifiers may share a color.
-
-        Parameters
-        ----------
-        identifier : str
-            Identifier, such as a track name or a class name.
-
-        Returns
-        -------
-        RGB_INT
-            Its color.
-        """
-        digest: bytes = hashlib.blake2b(
-            identifier.encode("utf-8"), digest_size=8
-        ).digest()
-        return self.color_of(int.from_bytes(digest, "big"))
