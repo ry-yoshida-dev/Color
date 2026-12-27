@@ -8,4 +8,4 @@ Tests building the runtime classes directly from dicts and YAML with `DataclassI
 
 | Component | Description |
 | --------- | ----------- |
-| [test_configs.py](./test_configs.py) | `CategoricalPalette` and `ReadableTextColor` from dicts and OmegaConf YAML, defaults and validation |
+| [test_configs.py](./test_configs.py) | `CategoricalPalette` and `TextColorChooser` from dicts and OmegaConf YAML, defaults and validation |

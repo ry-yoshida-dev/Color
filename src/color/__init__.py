@@ -1,10 +1,10 @@
 from .color_converter import ColorConverter
 from .color_format import ColorFormat
 from .container import ColorContainer
-from .contrast import ReadableTextColor, WCAGContrast
-from .id2color import ID2IntColor
+from .contrast import TextColorChooser, WCAGContrast
+from .id_assigner import IdColorAssigner
 from .palette import CategoricalPalette, PalettePreset
-from .ratio2colors import Ratio2IntColor
+from .ratio_mapper import RatioColorMapper
 from .types import (
     ColorType,
     HexType,
@@ -22,12 +22,12 @@ __all__ = [
     "ColorType",
     "HexType",
     "HsvFloatType",
-    "ID2IntColor",
+    "IdColorAssigner",
     "PalettePreset",
-    "Ratio2IntColor",
-    "ReadableTextColor",
+    "RatioColorMapper",
     "RgbFloatType",
     "RgbIntType",
     "RgbaIntType",
+    "TextColorChooser",
     "WCAGContrast",
 ]

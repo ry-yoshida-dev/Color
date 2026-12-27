@@ -5,6 +5,21 @@ All notable changes are recorded here. The format follows
 [Semantic Versioning](https://semver.org/); before 1.0.0, a minor version may break
 the API.
 
+## [Unreleased]
+
+### Changed
+
+- **Breaking:** classes named like colors or conversion functions are named after what they do. Behavior is unchanged.
+
+  | Before | After |
+  |---|---|
+  | `ReadableTextColor` | `TextColorChooser` |
+  | `ID2IntColor` | `IdColorAssigner` |
+  | `Ratio2IntColor` | `RatioColorMapper` |
+  | `color.contrast.readable_text_color` | `color.contrast.text_color_chooser` |
+  | `color.id2color` | `color.id_assigner` |
+  | `color.ratio2colors` | `color.ratio_mapper` |
+
 ## [0.3.0] - 2026-12-27
 
 ### Removed
