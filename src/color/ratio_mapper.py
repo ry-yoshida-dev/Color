@@ -21,7 +21,7 @@ def _default_colors() -> list[RgbIntType]:
 
 
 @dataclass
-class Ratio2IntColor:
+class RatioColorMapper:
     """
     Map a ratio in [0, 1], such as a confidence score, to one of equally wide color bins.
 

@@ -11,7 +11,7 @@ from .wcag_contrast import WCAGContrast
 
 
 @dataclass(frozen=True)
-class ReadableTextColor:
+class TextColorChooser:
     """
     Chooses a dark or a light text color for each background, such as a label plate, by WCAG contrast.
 

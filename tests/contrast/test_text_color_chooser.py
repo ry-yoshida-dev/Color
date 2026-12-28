@@ -1,12 +1,12 @@
 import numpy as np
 import pytest
 
-from color import ReadableTextColor
+from color import TextColorChooser
 from color.container import RGB_INT, Hex
 
 
 def test_yellow_gets_dark_and_blue_or_red_get_light_text() -> None:
-    chooser = ReadableTextColor()
+    chooser = TextColorChooser()
     text = chooser.for_backgrounds(
         np.array([[255, 210, 63], [61, 123, 255], [232, 69, 60]], dtype=np.uint8)
     )
@@ -20,21 +20,21 @@ def test_light_is_preferred_from_the_minimum_contrast() -> None:
     # White on #00c2a8 has a contrast of about 2.3, below 3, while dark text contrasts far more.
     teal = [[0, 194, 168]]
     np.testing.assert_array_equal(
-        ReadableTextColor().for_backgrounds(teal), [[20, 20, 24]]
+        TextColorChooser().for_backgrounds(teal), [[20, 20, 24]]
     )
     np.testing.assert_array_equal(
-        ReadableTextColor(minimum_light_contrast=2.0).for_backgrounds(teal), [[255] * 3]
+        TextColorChooser(minimum_light_contrast=2.0).for_backgrounds(teal), [[255] * 3]
     )
 
 
 def test_maximum_threshold_always_picks_the_higher_contrast() -> None:
-    chooser = ReadableTextColor(minimum_light_contrast=21.0)
+    chooser = TextColorChooser(minimum_light_contrast=21.0)
     assert chooser.for_background(RGB_INT(value=(232, 69, 60))) == chooser.dark
     assert chooser.for_background(Hex(value="#000000")) == chooser.light
 
 
 def test_shape_is_kept_and_custom_colors_are_used() -> None:
-    chooser = ReadableTextColor(dark=Hex(value="#000000"), light=Hex(value="#ffffee"))
+    chooser = TextColorChooser(dark=Hex(value="#000000"), light=Hex(value="#ffffee"))
     text = chooser.for_backgrounds(np.zeros((2, 3, 3), dtype=np.uint8))
     assert text.shape == (2, 3, 3)
     np.testing.assert_array_equal(text[0, :1], [[255, 255, 238]])
@@ -43,4 +43,4 @@ def test_shape_is_kept_and_custom_colors_are_used() -> None:
 
 def test_invalid_threshold_is_rejected() -> None:
     with pytest.raises(ValueError, match="minimum_light_contrast"):
-        _ = ReadableTextColor(minimum_light_contrast=0.5)
+        _ = TextColorChooser(minimum_light_contrast=0.5)

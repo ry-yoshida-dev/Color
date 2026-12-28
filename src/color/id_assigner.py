@@ -7,7 +7,7 @@ from .types import HexType, RgbIntType
 
 
 @dataclass
-class ID2IntColor:
+class IdColorAssigner:
     """
     Assign a random color to each identifier and return the same color on later lookups.
 
