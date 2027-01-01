@@ -35,3 +35,8 @@ def test_from_other_containers_with_alpha() -> None:
     assert RGBA.from_rgb_float(RGB_FLOAT(value=(0.0, 0.0, 1.0)), alpha=0) == RGBA(
         value=(0, 0, 255, 0)
     )
+
+
+def test_from_rgba_keeps_alpha() -> None:
+    color = RGBA(value=(1, 2, 3, 4))
+    assert RGBA.from_rgba(color) == color

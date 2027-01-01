@@ -41,6 +41,12 @@ def test_shape_is_kept_and_custom_colors_are_used() -> None:
     assert bool(chooser.is_dark_on([255, 255, 255]))
 
 
-def test_invalid_threshold_is_rejected() -> None:
+def test_minimum_threshold_always_picks_light() -> None:
+    chooser = TextColorChooser(minimum_light_contrast=1.0)
+    assert chooser.for_background(Hex(value="#ffffff")) == chooser.light
+
+
+@pytest.mark.parametrize("contrast", [0.99, 21.01])
+def test_invalid_threshold_is_rejected(contrast: float) -> None:
     with pytest.raises(ValueError, match="minimum_light_contrast"):
-        _ = TextColorChooser(minimum_light_contrast=0.5)
+        _ = TextColorChooser(minimum_light_contrast=contrast)

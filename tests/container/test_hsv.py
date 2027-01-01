@@ -1,3 +1,4 @@
+import numpy as np
 import pytest
 
 from color.container import HSV, RGB_FLOAT, RGB_INT, Hex
@@ -31,3 +32,21 @@ def test_hex_conversions() -> None:
     color = HSV.from_hex(Hex(value="#00ff00"))
     assert color.h == pytest.approx(1 / 3)
     assert color.to_hex == Hex(value="#00ff00")
+
+
+def test_wrong_channel_count_raises() -> None:
+    with pytest.raises(ValueError, match="3 channels"):
+        _ = HSV(value=np.zeros(4))
+
+
+def test_gray_and_secondary_colors() -> None:
+    gray = HSV.from_rgb_int(RGB_INT(value=(51, 51, 51)))
+    assert (gray.s, gray.v) == pytest.approx((0.0, 0.2))
+    # Cyan, half as bright: its hue is opposite to red.
+    assert HSV(value=(0.5, 1.0, 0.4)).to_rgb_int == RGB_INT(value=(0, 102, 102))
+
+
+def test_same_format_conversions_keep_the_value() -> None:
+    color = HSV(value=(0.1, 0.2, 0.3))
+    assert HSV.from_hsv(color) == color
+    assert color.to_hsv is color
