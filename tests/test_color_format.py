@@ -1,7 +1,14 @@
 import numpy as np
 import pytest
 
-from color import ColorFormat
+from color import (
+    ColorFormat,
+    HexType,
+    HsvFloatType,
+    RgbaIntType,
+    RgbFloatType,
+    RgbIntType,
+)
 from color.container import HSV, RGB_FLOAT, RGB_INT, RGBA, Hex
 
 
@@ -45,5 +52,15 @@ def test_container_class(color_format: ColorFormat, container_class: type) -> No
     assert color_format.container_class is container_class
 
 
-def test_type_of_hex_is_str() -> None:
-    assert ColorFormat.HEX.type is str
+@pytest.mark.parametrize(
+    ("color_format", "expected"),
+    [
+        (ColorFormat.RGB_INT, RgbIntType),
+        (ColorFormat.RGB_FLOAT, RgbFloatType),
+        (ColorFormat.RGBA_INT, RgbaIntType),
+        (ColorFormat.HEX, HexType),
+        (ColorFormat.HSV, HsvFloatType),
+    ],
+)
+def test_type(color_format: ColorFormat, expected: object) -> None:
+    assert color_format.type == expected

@@ -36,6 +36,19 @@ def test_float_conversions() -> None:
     assert ColorConverter.BGR_FLOAT2RGB_INT((0.2, 0.0, 1.0)) == (255, 0, 51)
 
 
+def test_float_conversions_scale_every_channel_by_255() -> None:
+    assert ColorConverter.RGB_INT2RGB_FLOAT((51, 102, 204)) == pytest.approx(
+        (0.2, 0.4, 0.8)
+    )
+    assert ColorConverter.RGB_INT2BGR_FLOAT((51, 102, 204)) == pytest.approx(
+        (0.8, 0.4, 0.2)
+    )
+    assert ColorConverter.RGB_FLOAT2RGB_INT((0.2, 0.4, 1.0)) == (51, 102, 255)
+    assert ColorConverter.RGB_FLOAT2RGB_INT((0.2, 1.0, 0.4)) == (51, 255, 102)
+    assert ColorConverter.BGR_FLOAT2RGB_INT((0.2, 1.0, 0.4)) == (102, 255, 51)
+    assert ColorConverter.GRAY_FLOAT2RGB_INT(0.4) == (102, 102, 102)
+
+
 def test_gray_uses_bt601_weights() -> None:
     assert ColorConverter.RGB_INT2GRAY_INT((255, 255, 255)) == 255
     assert ColorConverter.RGB_INT2GRAY_INT((100, 0, 0)) == 29
